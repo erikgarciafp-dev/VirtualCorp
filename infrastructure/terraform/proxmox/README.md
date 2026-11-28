@@ -35,3 +35,24 @@ Després de l'`apply`, `terraform plan` ha de dir `No changes` i `ssh -i ~/.ssh/
 ## Git
 
 Es versiona `.terraform.lock.hcl`. S'ignoren `.terraform/`, `terraform.tfstate*` i `terraform.local.tfvars`.
+
+## Contenidor dns01 (activitat DNS)
+
+- Recurs `proxmox_virtual_environment_container.dns01` (`dns01.tf`) al mateix projecte, proveidor, variables i estat que `kea01`.
+- LXC 202, Debian 13, bridge `privada`, IPv4 per DHCP: no te adreca ni gateway estatics.
+- MAC fixa i local `02:00:00:00:00:89`. L'ultim byte es `0x89 = 8*16 + 9 = 137`, el mateix que l'ultim octet de la IP reservada `10.7.0.137`. El primer byte `02` marca una adreca administrada localment, i no coincideix amb cap MAC real (VirtualBox fa servir `08:00:27`).
+- La MAC es defineix a la variable `dns01` i es llegeix del recurs de Proxmox per generar l'inventari.
+
+## Inventari d'Ansible generat
+
+- `inventory.tf` genera `automation/ansible/inventories/proxmox_lxc.yml` amb `yamlencode` i `hashicorp/local` (`local_file`).
+- Grups: `terraform_services`, `kea_dhcp` i `bind_dns`.
+- Nomes els hosts amb IP estatica (`kea01`) porten `vcorp_ipv4_cidr` i `ansible_host`. `dns01` no, perque la seva IP la dona DHCP; es guarda a la llista `terraform_service_ip_assignments` (`group_vars/all/services.yml`).
+- Es un fitxer local: esta a `.gitignore` i no s'edita a ma, es regenera amb `terraform apply`.
+- `.terraform.lock.hcl` si es versiona, per fixar les versions dels proveidors.
+
+## Us
+
+- Flux manual: `terraform fmt -recursive`, `validate`, `plan`, `apply`, i despres `ansible-inventory --graph` i `--host dns01`.
+- Desplegament complet: `make deploy_dns` (Terraform, Kea, renovacio del lease de dns01 i BIND).
+- El token de Proxmox nomes es a `terraform.local.tfvars` (mode 600, fora de Git).

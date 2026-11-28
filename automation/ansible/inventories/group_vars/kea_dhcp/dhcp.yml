@@ -1,6 +1,6 @@
 ---
 # Dades d'adreçament del servei DHCP (sense secrets).
-kea_domain_name: virtualcorp.internal
+kea_domain_name: "{{ dns_delegation_name }}.lan"
 kea_dns_servers:
   - 10.7.0.137
 kea_subnets:

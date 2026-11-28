@@ -1,0 +1,35 @@
+---
+# Dades del servei DNS. Les IP surten de configs/address-plan.tsv (mateixa font que Kea).
+bind_forwarders:
+  - 8.8.8.8
+bind_trusted_networks:
+  - 10.7.0.0/16
+  - 127.0.0.1
+bind_listen_on:
+  - "{{ ansible_host }}"
+  - 127.0.0.1
+bind_zones:
+  - {id: com, name: "{{ dns_delegation_name }}.com"}
+  - {id: lan, name: "{{ dns_delegation_name }}.lan"}
+  - {id: planta00, name: "planta00.{{ dns_delegation_name }}.lan"}
+  - {id: planta01, name: "planta01.{{ dns_delegation_name }}.lan"}
+  - {id: planta02, name: "planta02.{{ dns_delegation_name }}.lan"}
+  - {id: planta03, name: "planta03.{{ dns_delegation_name }}.lan"}
+bind_names:
+  websrv: [{zone: com, label: websrv}, {zone: lan, label: websrv}]
+  dbsrv: [{zone: lan, label: dbsrv}]
+  infosrv: [{zone: lan, label: infosrv}]
+  pve01: [{zone: lan, label: pve01}]
+  kea01: [{zone: lan, label: kea01}]
+  dns01: [{zone: com, label: dns01}, {zone: lan, label: dns01}]
+  printer0: [{zone: planta00, label: printer}]
+  printer1: [{zone: planta01, label: printer}]
+  printer2: [{zone: planta02, label: printer}]
+  printer3: [{zone: planta03, label: printer}]
+  expo1: [{zone: planta00, label: expo1}]
+  expo2: [{zone: planta00, label: expo2}]
+  expo3: [{zone: planta00, label: expo3}]
+  expo4: [{zone: planta00, label: expo4}]
+  dir1: [{zone: planta03, label: dir1}]
+  dir2: [{zone: planta03, label: dir2}]
+  dir3: [{zone: planta03, label: dir3}]

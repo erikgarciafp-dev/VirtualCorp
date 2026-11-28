@@ -210,3 +210,4 @@ venv/
 
 infrastructure/terraform/**/.terraform/
 *.local.tfvars
+automation/ansible/inventories/proxmox_lxc.yml

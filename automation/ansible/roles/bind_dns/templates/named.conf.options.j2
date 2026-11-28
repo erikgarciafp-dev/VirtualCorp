@@ -1,0 +1,27 @@
+{# Gestionat per Ansible (rol bind_dns). No editar a ma. #}
+acl "vcorp_trusted" {
+{% for n in bind_trusted_networks %}
+    {{ n }};
+{% endfor %}
+};
+
+options {
+    directory "/var/cache/bind";
+
+    // Escolta nomes a la IP de dns01 i a loopback (UDP i TCP 53)
+    listen-on { {{ bind_listen_on | join('; ') }}; };
+    listen-on-v6 { none; };
+
+    // Autoritatiu per a les zones locals; recursio nomes per a clients de confianca
+    allow-query { vcorp_trusted; };
+    allow-recursion { vcorp_trusted; };
+    allow-query-cache { vcorp_trusted; };
+    allow-transfer { none; };
+
+    // Dominis externs: reenviament al resolvedor 8.8.8.8
+    forwarders { {{ bind_forwarders | join('; ') }}; };
+    forward only;
+
+    dnssec-validation auto;
+    version "none";
+};

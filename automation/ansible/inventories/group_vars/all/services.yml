@@ -1,0 +1,5 @@
+---
+# IP desitjada dels serveis amb DHCP: la dona la reserva de Kea, no Terraform.
+terraform_service_ip_assignments:
+  - hostname: dns01
+    ip_address: 10.7.0.137

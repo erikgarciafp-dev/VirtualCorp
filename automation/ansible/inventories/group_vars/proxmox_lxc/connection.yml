@@ -1,0 +1,5 @@
+---
+ansible_user: root
+ansible_ssh_private_key_file: "{{ lookup('env', 'HOME') }}/.ssh/vcorp_sysadmin"
+ansible_ssh_common_args: -o StrictHostKeyChecking=accept-new
+ansible_host: "{{ terraform_service_ip_assignments | selectattr('hostname', 'eq', inventory_hostname) | map(attribute='ip_address') | first }}"

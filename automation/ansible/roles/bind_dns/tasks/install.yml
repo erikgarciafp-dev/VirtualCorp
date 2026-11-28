@@ -1,0 +1,27 @@
+---
+- name: Comprovar si el contenidor resol noms (el DHCP l'apunta a ell mateix)
+  ansible.builtin.raw: getent hosts deb.debian.org
+  register: bind_resolve_check
+  changed_when: false
+  failed_when: false
+
+- name: Fixar un resolver extern temporal nomes per instal.lar BIND9
+  ansible.builtin.copy:
+    dest: /etc/resolv.conf
+    content: "nameserver 8.8.8.8\n"
+    mode: "0644"
+  when: bind_resolve_check.rc != 0
+
+- name: Actualitzar la memoria cau d'APT
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  changed_when: false
+
+- name: Instal.lar BIND9 i eines de comprovacio
+  ansible.builtin.apt:
+    name:
+      - bind9
+      - bind9-utils
+      - bind9-dnsutils
+    state: present

@@ -1,6 +1,6 @@
 ---
 - name: Servidor DHCP Kea a kea01
-  hosts: dhcp_servers
+  hosts: kea_dhcp
   gather_facts: false
   roles:
     - kea_dhcp
@@ -10,3 +10,9 @@
   gather_facts: false
   roles:
     - dhcp_relay
+
+- name: Servidor DNS BIND9 a dns01
+  hosts: bind_dns
+  gather_facts: false
+  roles:
+    - bind_dns

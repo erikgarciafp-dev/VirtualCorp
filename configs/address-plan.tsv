@@ -13,3 +13,6 @@ expo4	pl0	10.7.0.36	08:00:27:07:00:0b	reservation
 pve01	privada	10.7.0.133	08:00:27:07:00:14	static
 kea01	privada	10.7.0.136	-	static
 dns01	privada	10.7.0.137	-	static
+dir1	pl3_direccio	10.7.3.130	08:00:27:07:00:11	reservation
+dir2	pl3_direccio	10.7.3.131	08:00:27:07:00:12	reservation
+dir3	pl3_direccio	10.7.3.132	08:00:27:07:00:13	reservation

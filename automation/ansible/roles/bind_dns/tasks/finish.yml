@@ -1,0 +1,23 @@
+---
+- name: Comprovar tota la configuracio i les zones abans de recarregar
+  ansible.builtin.command: named-checkconf -z
+  changed_when: false
+
+- name: Habilitar i iniciar BIND9
+  ansible.builtin.service:
+    name: named
+    enabled: true
+    state: started
+
+- name: Aplicar ara els canvis pendents (recarrega segura)
+  ansible.builtin.meta: flush_handlers
+
+- name: Restaurar el resolver definitiu (el DNS del DHCP, BIND local)
+  ansible.builtin.copy:
+    dest: /etc/resolv.conf
+    content: |
+      domain {{ dns_delegation_name }}.lan
+      search {{ dns_delegation_name }}.lan
+      nameserver {{ ansible_host }}
+    mode: "0644"
+  when: bind_resolve_check.rc != 0

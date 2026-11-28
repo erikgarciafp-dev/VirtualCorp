@@ -1,0 +1,21 @@
+{# Gestionat per Ansible (rol bind_dns). No editar a ma. #}
+{% set lan_zone = dns_delegation_name ~ '.lan' %}
+{% set ns_zone = item.name if item.id == 'com' else lan_zone %}
+$TTL {{ bind_ttl }}
+@ IN SOA dns01.{{ ns_zone }}. hostmaster.{{ lan_zone }}. (
+    {{ bind_serial }} ; serial (hash del contingut)
+    {{ bind_soa_refresh }} ; refresh
+    {{ bind_soa_retry }} ; retry
+    {{ bind_soa_expire }} ; expire
+    {{ bind_soa_negative_ttl }} ) ; TTL negatiu
+@ IN NS dns01.{{ ns_zone }}.
+{% if item.id == 'lan' %}
+{% for z in bind_zones if z.id.startswith('planta') %}
+{{ z.id }} IN NS dns01.{{ lan_zone }}.
+{% endfor %}
+{% endif %}
+{% for r in bind_plan if r[0] in bind_names %}
+{% for n in bind_names[r[0]] if n.zone == item.id %}
+{{ n.label }} IN A {{ r[2] }}
+{% endfor %}
+{% endfor %}

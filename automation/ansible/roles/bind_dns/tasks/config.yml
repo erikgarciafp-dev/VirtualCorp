@@ -1,0 +1,56 @@
+---
+- name: Llegir el pla d'adrecament
+  ansible.builtin.set_fact:
+    bind_plan: "{{ lookup('ansible.builtin.file', bind_plan_file).splitlines()[1:] | map('split', '\t') | list }}"
+
+- name: Validar que cada nom del mapa existeix al pla d'adrecament
+  ansible.builtin.assert:
+    that: item in (bind_plan | map(attribute='0') | list)
+    fail_msg: "{{ item }} no surt a address-plan.tsv"
+    quiet: true
+  loop: "{{ bind_names.keys() | list }}"
+
+- name: Calcular el serial de zona (determinista, canvia nomes si canvia el contingut)
+  ansible.builtin.set_fact:
+    bind_serial: "{{ ((bind_plan | to_json ~ bind_names | to_json ~ bind_zones | to_json) | hash('sha1'))[:7] | int(base=16) + 1 }}"
+
+- name: Crear el directori de zones
+  ansible.builtin.file:
+    path: "{{ bind_zone_dir }}"
+    state: directory
+    owner: root
+    group: bind
+    mode: "0750"
+
+- name: Desplegar els fitxers de zona (validats amb named-checkzone)
+  ansible.builtin.template:
+    src: zone.db.j2
+    dest: "{{ bind_zone_dir }}/db.{{ item.name }}"
+    owner: root
+    group: bind
+    mode: "0640"
+    validate: "named-checkzone {{ item.name }} %s"
+  loop: "{{ bind_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Recarregar BIND9
+
+- name: Desplegar les opcions globals (validades amb named-checkconf)
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Recarregar BIND9
+
+- name: Desplegar la declaracio de zones
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: Recarregar BIND9

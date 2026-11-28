@@ -1,4 +1,6 @@
 ---
+- ansible.builtin.import_tasks: reservations.yml
+
 - name: Llegir el pla d'adreçament
   ansible.builtin.set_fact:
     kea_plan: "{{ lookup('ansible.builtin.file', kea_plan_file).splitlines()[1:] | map('split', '\t') | list }}"

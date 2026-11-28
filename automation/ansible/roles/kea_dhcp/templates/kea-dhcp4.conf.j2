@@ -2,7 +2,10 @@
 {
   "Dhcp4": {
     "interfaces-config": {
-      "interfaces": [ "{{ kea_interface }}" ]
+      "interfaces": [ "{{ kea_interface }}" ],
+      "service-sockets-require-all": true,
+      "service-sockets-max-retries": 30,
+      "service-sockets-retry-wait-time": 5000
     },
     "lease-database": {
       "type": "memfile",
@@ -29,6 +32,9 @@
 {% set res = [] %}
 {% for r in kea_plan if r[4] == 'reservation' and r[1] == s.name %}
 {% set _ = res.append({'hw-address': r[3], 'ip-address': r[2], 'hostname': r[0]}) %}
+{% endfor %}
+{% for sr in kea_service_reservations if sr.network == s.name %}
+{% set _ = res.append({'hw-address': sr.mac, 'ip-address': sr.ips[0], 'hostname': sr.hostname}) %}
 {% endfor %}
       {
         "id": {{ loop.index }},

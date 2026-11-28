@@ -1,0 +1,23 @@
+---
+- name: Reiniciar la llista de reserves de serveis
+  ansible.builtin.set_fact:
+    kea_service_reservations: []
+
+- name: Resoldre MAC, xarxa i IP de cada servei Terraform
+  ansible.builtin.set_fact:
+    kea_service_reservations: "{{ kea_service_reservations + [{'hostname': item, 'mac': hostvars[item].vcorp_mac_address | default(''), 'network': hostvars[item].vcorp_network | default(''), 'ips': service_ips}] }}"
+  vars:
+    service_ips: "{{ ([hostvars[item].vcorp_ipv4_cidr | split('/') | first] if hostvars[item].vcorp_ipv4_cidr is defined else []) + (terraform_service_ip_assignments | selectattr('hostname', 'eq', item) | map(attribute='ip_address') | list) }}"
+  loop: "{{ groups['terraform_services'] }}"
+
+- name: Validar que cada servei te MAC, xarxa coneguda i una unica IP
+  ansible.builtin.assert:
+    that:
+      - item.mac | length > 0
+      - item.network in (kea_subnets | map(attribute='name') | list)
+      - item.ips | length == 1
+    fail_msg: "{{ item.hostname }} ha de tenir MAC, xarxa coneguda i una unica IP"
+    quiet: true
+  loop: "{{ kea_service_reservations }}"
+  loop_control:
+    label: "{{ item.hostname }}"

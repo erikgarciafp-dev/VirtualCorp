@@ -5,7 +5,7 @@ variable "proxmox_endpoint" {
 
 variable "proxmox_token_id" {
   type        = string
-  description = "ID del token API, per exemple terraform@pve!tf."
+  description = "ID del token API, per exemple usuari@pam!nom."
 }
 
 variable "proxmox_token_secret" {
@@ -74,5 +74,31 @@ variable "kea01" {
     cores     = 1
     memory_mb = 512
     disk_gb   = 6
+  }
+}
+
+# dns01: IP per DHCP (reserva Kea 10.7.0.137). MAC local i fixa 02:00:00:00:00:89.
+# L'ultim octet 0x89 = 8*16+9 = 137, com l'ultim octet de la IP. No coincideix amb cap
+# MAC real del laboratori (VirtualBox 08:00:27:07:00:xx, Proxmox BC:24:11:xx).
+variable "dns01" {
+  type = object({
+    vm_id       = number
+    hostname    = string
+    mac_address = string
+    bridge      = string
+    datastore   = string
+    cores       = number
+    memory_mb   = number
+    disk_gb     = number
+  })
+  default = {
+    vm_id       = 202
+    hostname    = "dns01"
+    mac_address = "02:00:00:00:00:89"
+    bridge      = "vmbr0"
+    datastore   = "local-lvm"
+    cores       = 1
+    memory_mb   = 512
+    disk_gb     = 4
   }
 }
